@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyHospital Management System</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        /* Simple transition for screen visibility */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom modal styles */
+        .modal-backdrop {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 400px;
+        }
+        /* Custom toast notification */
+        #toast {
+            position: fixed;
+            bottom: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: bottom 0.5s ease-in-out;
+            z-index: 2000;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+    <div id="app-container" class="w-full max-w-4xl mx-auto bg-white rounded-xl shadow-2xl p-6 md:p-8">
+
+        <!-- Initial Login/Sign Up Screen -->
+        <div id="auth-screen" class="screen">
+            <div class="text-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Welcome to MyHospital</h1>
+                <p class="text-gray-500 mt-2">Please sign in or create an account to continue.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Sign In Form -->
+                <div class="p-6 border border-gray-200 rounded-lg">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Sign In</h2>
+                    <form id="signin-form">
+                        <div class="mb-4">
+                            <label for="signin-username" class="block text-sm font-medium text-gray-600">Username</label>
+                            <input type="text" id="signin-username" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="signin-password" class="block text-sm font-medium text-gray-600">Password</label>
+                            <input type="password" id="signin-password" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">Sign In</button>
+                    </form>
+                </div>
+                <!-- Sign Up Form -->
+                <div class="p-6 bg-gray-50 rounded-lg">
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-4">Sign Up</h2>
+                    <form id="signup-form">
+                        <div class="mb-4">
+                            <label for="signup-username" class="block text-sm font-medium text-gray-600">Preferred Username</label>
+                            <input type="text" id="signup-username" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <div class="mb-6">
+                            <label for="signup-password" class="block text-sm font-medium text-gray-600">Create Password</label>
+                            <input type="password" id="signup-password" required class="mt-1 block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                        </div>
+                        <button type="submit" class="w-full bg-gray-700 text-white py-2 px-4 rounded-md hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 transition-colors">Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Menu Screen -->
+        <div id="main-menu-screen" class="screen">
+            <div class="flex justify-between items-center mb-8">
+                <h1 class="text-3xl font-bold text-gray-800">Main Menu</h1>
+                <button id="signout-btn" class="bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 transition-colors">Sign Out</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <button onclick="showScreen('admin-panel-screen')" class="p-8 bg-blue-500 text-white rounded-lg text-left hover:bg-blue-600 transition-all transform hover:scale-105">
+                    <h2 class="text-2xl font-bold">Administration</h2>
+                    <p class="mt-2">Manage doctors, nurses, and other staff members.</p>
+                </button>
+                <button onclick="showScreen('patient-panel-screen')" class="p-8 bg-green-500 text-white rounded-lg text-left hover:bg-green-600 transition-all transform hover:scale-105">
+                    <h2 class="text-2xl font-bold">Patient Management</h2>
+                    <p class="mt-2">Admit, discharge, and view patient details.</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Administration Panel Screen -->
+        <div id="admin-panel-screen" class="screen">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">Administration Panel</h1>
+                <button onclick="showScreen('main-menu-screen')" class="bg-gray-500 text-white py-2 px-4 rounded-md hover:bg-gray-600 transition-colors">&larr; Back to Main Menu</button>
+            </div>
+            <!-- Admin Actions -->
+            <div class="bg-gray-100 p-4 rounded-lg mb-6 flex flex-wrap gap-4">
+                <button onclick="renderAdminTable('doctor')" class="flex-1 bg-white text-gray-700 py-2 px-4 rounded-md shadow hover:bg-gray-50">Show Doctors</button>
+                <button onclick="renderAdminTable('nurse')" class="flex-1 bg-white text-gray-700 py-2 px-4 rounded-md shadow hover:bg-gray-50">Show Nurses</button>
+                <button onclick="renderAdminTable('other')" class="flex-1 bg-white text-gray-700 py-2 px-4 rounded-md shadow hover:bg-gray-50">Show Other Staff</button>
+                <button onclick="showAdminAddForm()" class="flex-1 bg-indigo-500 text-white py-2 px-4 rounded-md shadow hover:bg-indigo-600">Add New Member</button>
+            </div>
+            <!-- Admin Content Area -->
+            <div id="admin-content">
+                <p class="text-center text-gray-500">Select an option above to view or add staff details.</p>
+            </div>
+        </div>
+
+        <!-- Patient Panel Screen -->
+        <div id="patient-panel-screen" class="screen">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-gray-800">Patient Management</h1>
+                <button onclick="showScreen('main-menu-screen')" class="bg-gray-500 text-white py-2 px-4 rounded-md hover:bg-gray-600 transition-colors">&larr; Back to Main Menu</button>
+            </div>
+            <!-- Patient Actions -->
+            <div class="bg-gray-100 p-4 rounded-lg mb-6 flex flex-wrap gap-4">
+                 <button onclick="renderPatientTable()" class="flex-1 bg-white text-gray-700 py-2 px-4 rounded-md shadow hover:bg-gray-50">Show All Patients</button>
+                 <button onclick="showPatientAddForm()" class="flex-1 bg-green-500 text-white py-2 px-4 rounded-md shadow hover:bg-green-600">Admit New Patient</button>
+            </div>
+             <!-- Patient Content Area -->
+            <div id="patient-content">
+                 <p class="text-center text-gray-500">Select an option to manage patients.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Element -->
+    <div id="toast"></div>
+
+    <!-- Custom Modal -->
+    <div id="custom-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-content">
+            <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-4">Confirmation</h3>
+            <p id="modal-text" class="text-gray-600 mb-6">Are you sure?</p>
+            <div class="flex justify-end gap-4">
+                <button id="modal-cancel-btn" class="bg-gray-200 text-gray-800 py-2 px-5 rounded-md hover:bg-gray-300">Cancel</button>
+                <button id="modal-confirm-btn" class="bg-red-500 text-white py-2 px-5 rounded-md hover:bg-red-600">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+
+<script>
+// ===================================================================================
+// SCRIPT START: Hospital Management System Logic
+// ===================================================================================
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    // -----------------------------------------------------------------------------
+    // STATE MANAGEMENT & INITIALIZATION
+    // Using localStorage to persist data like a simple database.
+    // -----------------------------------------------------------------------------
+    let db = {
+        users: JSON.parse(localStorage.getItem('myHospitals_users')) || [],
+        doctors: JSON.parse(localStorage.getItem('myHospitals_doctors')) || [],
+        nurses: JSON.parse(localStorage.getItem('myHospitals_nurses')) || [],
+        otherWorkers: JSON.parse(localStorage.getItem('myHospitals_otherWorkers')) || [],
+        patients: JSON.parse(localStorage.getItem('myHospitals_patients')) || [],
+    };
+
+    // Function to save the entire database to localStorage
+    const saveDB = () => {
+        localStorage.setItem('myHospitals_users', JSON.stringify(db.users));
+        localStorage.setItem('myHospitals_doctors', JSON.stringify(db.doctors));
+        localStorage.setItem('myHospitals_nurses', JSON.stringify(db.nurses));
+        localStorage.setItem('myHospitals_otherWorkers', JSON.stringify(db.otherWorkers));
+        localStorage.setItem('myHospitals_patients', JSON.stringify(db.patients));
+    };
+
+    // Global state
+    let currentScreen = 'auth-screen';
+
+    // -----------------------------------------------------------------------------
+    // UI & NAVIGATION
+    // -----------------------------------------------------------------------------
+
+    // Function to switch between different screens/views
+    window.showScreen = (screenId) => {
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.style.display = 'none';
+        });
+        document.getElementById(screenId).style.display = 'block';
+        currentScreen = screenId;
+
+        // Auto-render tables when switching to panels
+        if (screenId === 'admin-panel-screen') {
+            document.getElementById('admin-content').innerHTML = `<p class="text-center text-gray-500">Select an option above to view or add staff details.</p>`;
+        }
+        if (screenId === 'patient-panel-screen') {
+            renderPatientTable();
+        }
+    };
+
+    // Toast notification function
+    const showToast = (message, isError = false) => {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.style.backgroundColor = isError ? '#ef4444' : '#22c55e'; // red-500 or green-500
+        toast.style.bottom = '20px';
+        setTimeout(() => {
+            toast.style.bottom = '-100px';
+        }, 3000);
+    };
+
+    // Custom confirmation modal
+    const showConfirmationModal = (title, text, onConfirm) => {
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-text').textContent = text;
+        const modal = document.getElementById('custom-modal');
+        modal.style.display = 'flex';
+
+        const confirmBtn = document.getElementById('modal-confirm-btn');
+        const cancelBtn = document.getElementById('modal-cancel-btn');
+
+        const confirmHandler = () => {
+            onConfirm();
+            hideModal();
+        };
+
+        const hideModal = () => {
+            modal.style.display = 'none';
+            confirmBtn.removeEventListener('click', confirmHandler);
+            cancelBtn.removeEventListener('click', hideModal);
+        };
+        
+        confirmBtn.addEventListener('click', confirmHandler);
+        cancelBtn.addEventListener('click', hideModal);
+    };
+
+
+    // -----------------------------------------------------------------------------
+    // AUTHENTICATION LOGIC
+    // -----------------------------------------------------------------------------
+
+    // Sign Up
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('signup-username').value;
+        const password = document.getElementById('signup-password').value;
+
+        if (db.users.find(user => user.username === username)) {
+            showToast('Username already exists. Please choose another.', true);
+            return;
+        }
+
+        db.users.push({ username, password });
+        saveDB();
+        showToast('Registration successful! Please sign in.');
+        e.target.reset();
+    });
+
+    // Sign In
+    document.getElementById('signin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('signin-username').value;
+        const password = document.getElementById('signin-password').value;
+
+        const user = db.users.find(u => u.username === username && u.password === password);
+
+        if (user) {
+            showToast('Login successful!');
+            showScreen('main-menu-screen');
+        } else {
+            showToast('Invalid username or password.', true);
+        }
+        e.target.reset();
+    });
+
+    // Sign Out
+    document.getElementById('signout-btn').addEventListener('click', () => {
+        showConfirmationModal('Sign Out', 'Are you sure you want to sign out?', () => {
+             showToast('You have been signed out.');
+             showScreen('auth-screen');
+        });
+    });
+
+    // -----------------------------------------------------------------------------
+    // ADMINISTRATION PANEL LOGIC
+    // -----------------------------------------------------------------------------
+
+    // Render tables for admin staff
+    window.renderAdminTable = (type) => {
+        const contentArea = document.getElementById('admin-content');
+        let data, headers, title;
+
+        if (type === 'doctor') {
+            data = db.doctors;
+            headers = ['Name', 'Specialisation', 'Age', 'Address', 'Contact', 'Fees', 'Salary', 'Actions'];
+            title = 'Doctor Details';
+        } else if (type === 'nurse') {
+            data = db.nurses;
+            headers = ['Name', 'Age', 'Address', 'Contact', 'Salary', 'Actions'];
+            title = 'Nurse Details';
+        } else {
+            data = db.otherWorkers;
+            headers = ['Name', 'Age', 'Address', 'Contact', 'Salary', 'Actions'];
+            title = 'Other Staff Details';
+        }
+
+        if (data.length === 0) {
+            contentArea.innerHTML = `<h3 class="text-xl font-semibold mb-4">${title}</h3><p class="text-center text-gray-500 p-4">No records found.</p>`;
+            return;
+        }
+
+        let tableHTML = `<h3 class="text-xl font-semibold mb-4">${title}</h3><div class="overflow-x-auto"><table class="min-w-full bg-white rounded-lg shadow">
+            <thead class="bg-gray-200"><tr>`;
+        headers.forEach(h => tableHTML += `<th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">${h}</th>`);
+        tableHTML += `</tr></thead><tbody class="divide-y divide-gray-200">`;
+
+        data.forEach(item => {
+            tableHTML += `<tr>`;
+            headers.forEach(header => {
+                if (header.toLowerCase() !== 'actions') {
+                    tableHTML += `<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item[header.toLowerCase().replace('specialisation', 'spec')] || ''}</td>`;
+                }
+            });
+            tableHTML += `<td class="px-6 py-4 whitespace-nowrap text-sm"><button onclick="deleteAdminMember('${type}', '${item.name}')" class="text-red-600 hover:text-red-900">Delete</button></td>`;
+            tableHTML += `</tr>`;
+        });
+
+        tableHTML += `</tbody></table></div>`;
+        contentArea.innerHTML = tableHTML;
+    };
+    
+    // Show form to add a new staff member
+    window.showAdminAddForm = () => {
+        const contentArea = document.getElementById('admin-content');
+        contentArea.innerHTML = `
+            <h3 class="text-xl font-semibold mb-4">Add New Staff Member</h3>
+            <form id="add-member-form" class="bg-white p-6 rounded-lg shadow">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-600">Member Type</label>
+                    <select id="member-type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                        <option value="doctor">Doctor</option>
+                        <option value="nurse">Nurse</option>
+                        <option value="other">Other Worker</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="text" id="member-name" placeholder="Name" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="number" id="member-age" placeholder="Age" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="text" id="member-address" placeholder="Address" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="text" id="member-contact" placeholder="Contact" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="number" id="member-salary" placeholder="Monthly Salary" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <div id="doctor-fields" class="contents">
+                        <input type="text" id="doctor-spec" placeholder="Specialisation" class="px-3 py-2 border border-gray-300 rounded-md">
+                        <input type="number" id="doctor-fees" placeholder="Fees" class="px-3 py-2 border border-gray-300 rounded-md">
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-2 px-4 rounded-md hover:bg-indigo-700">Add Member</button>
+                </div>
+            </form>
+        `;
+
+        const memberTypeSelect = document.getElementById('member-type');
+        const doctorFields = document.getElementById('doctor-fields');
+        memberTypeSelect.addEventListener('change', (e) => {
+            doctorFields.style.display = e.target.value === 'doctor' ? 'contents' : 'none';
+        });
+
+        document.getElementById('add-member-form').addEventListener('submit', addAdminMember);
+    };
+
+    // Handle the addition of a new staff member
+    const addAdminMember = (e) => {
+        e.preventDefault();
+        const type = document.getElementById('member-type').value;
+        const memberData = {
+            name: document.getElementById('member-name').value,
+            age: document.getElementById('member-age').value,
+            address: document.getElementById('member-address').value,
+            contact: document.getElementById('member-contact').value,
+            salary: document.getElementById('member-salary').value,
+        };
+
+        if (type === 'doctor') {
+            memberData.spec = document.getElementById('doctor-spec').value;
+            memberData.fees = document.getElementById('doctor-fees').value;
+            db.doctors.push(memberData);
+        } else if (type === 'nurse') {
+            db.nurses.push(memberData);
+        } else {
+            db.otherWorkers.push(memberData);
+        }
+
+        saveDB();
+        showToast('Member added successfully!');
+        renderAdminTable(type);
+    };
+
+    // Delete a staff member
+    window.deleteAdminMember = (type, name) => {
+        showConfirmationModal('Delete Member', `Are you sure you want to delete ${name}? This action cannot be undone.`, () => {
+            if (type === 'doctor') {
+                db.doctors = db.doctors.filter(d => d.name !== name);
+            } else if (type === 'nurse') {
+                db.nurses = db.nurses.filter(n => n.name !== name);
+            } else {
+                db.otherWorkers = db.otherWorkers.filter(o => o.name !== name);
+            }
+            saveDB();
+            showToast('Member deleted successfully!');
+            renderAdminTable(type);
+        });
+    };
+
+    // -----------------------------------------------------------------------------
+    // PATIENT PANEL LOGIC
+    // -----------------------------------------------------------------------------
+
+    // Render patient table
+    window.renderPatientTable = () => {
+        const contentArea = document.getElementById('patient-content');
+        const data = db.patients;
+        const headers = ['PUID', 'Name', 'Age', 'Address', 'Doctor Recommended', 'Actions'];
+        const title = 'Patient Details';
+
+        if (data.length === 0) {
+            contentArea.innerHTML = `<h3 class="text-xl font-semibold mb-4">${title}</h3><p class="text-center text-gray-500 p-4">No admitted patients found.</p>`;
+            return;
+        }
+
+        let tableHTML = `<h3 class="text-xl font-semibold mb-4">${title}</h3><div class="overflow-x-auto"><table class="min-w-full bg-white rounded-lg shadow">
+            <thead class="bg-gray-200"><tr>`;
+        headers.forEach(h => tableHTML += `<th class="px-6 py-3 text-left text-xs font-medium text-gray-600 uppercase tracking-wider">${h}</th>`);
+        tableHTML += `</tr></thead><tbody class="divide-y divide-gray-200">`;
+
+        data.forEach(item => {
+            tableHTML += `<tr>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.puid}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.name}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.age}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.address}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">${item.doctor}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm"><button onclick="dischargePatient(${item.puid})" class="text-red-600 hover:text-red-900">Discharge</button></td>
+            </tr>`;
+        });
+
+        tableHTML += `</tbody></table></div>`;
+        contentArea.innerHTML = tableHTML;
+    };
+
+    // Show form to add a new patient
+    window.showPatientAddForm = () => {
+        const contentArea = document.getElementById('patient-content');
+        contentArea.innerHTML = `
+            <h3 class="text-xl font-semibold mb-4">Admit New Patient</h3>
+            <form id="add-patient-form" class="bg-white p-6 rounded-lg shadow">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="number" id="patient-puid" placeholder="Patient Unique ID (PUID)" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="text" id="patient-name" placeholder="Name" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="number" id="patient-age" placeholder="Age" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="text" id="patient-address" placeholder="Address" class="px-3 py-2 border border-gray-300 rounded-md" required>
+                    <input type="text" id="patient-doctor" placeholder="Doctor Recommended" class="md:col-span-2 px-3 py-2 border border-gray-300 rounded-md" required>
+                </div>
+                <div class="mt-6">
+                    <button type="submit" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700">Admit Patient</button>
+                </div>
+            </form>
+        `;
+        document.getElementById('add-patient-form').addEventListener('submit', addPatient);
+    };
+
+    // Handle the addition of a new patient
+    const addPatient = (e) => {
+        e.preventDefault();
+        const puid = parseInt(document.getElementById('patient-puid').value);
+
+        if (db.patients.find(p => p.puid === puid)) {
+            showToast('A patient with this PUID already exists.', true);
+            return;
+        }
+
+        const patientData = {
+            puid: puid,
+            name: document.getElementById('patient-name').value,
+            age: document.getElementById('patient-age').value,
+            address: document.getElementById('patient-address').value,
+            doctor: document.getElementById('patient-doctor').value,
+        };
+
+        db.patients.push(patientData);
+        saveDB();
+        showToast('Patient admitted successfully!');
+        renderPatientTable();
+    };
+
+    // Discharge a patient
+    window.dischargePatient = (puid) => {
+        const patient = db.patients.find(p => p.puid === puid);
+        showConfirmationModal('Discharge Patient', `Are you sure you want to discharge ${patient.name} (PUID: ${puid})?`, () => {
+            db.patients = db.patients.filter(p => p.puid !== puid);
+            saveDB();
+            showToast('Patient discharged successfully!');
+            renderPatientTable();
+        });
+    };
+
+    // -----------------------------------------------------------------------------
+    // INITIAL RENDER
+    // -----------------------------------------------------------------------------
+    showScreen('auth-screen');
+
+});
+
+</script>
+</body>
+</html>
